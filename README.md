@@ -1,0 +1,34 @@
+# Nightwatch
+
+A free morning report on major hacks: banks, governments and companies that hold personal data. English and German. Starts on 1 December 2026.
+
+- **Today**: last night's report, a month strip with one dot per hack, one thing to do today, "Am I affected?"
+- **All hacks**: weekly and monthly trend, searchable list with sources
+- **Prepare**: supplies calculator, checklists, what to do when the internet is down, official advice
+- **Help**: first aid after a hack, helplines, fake message quiz, glossary
+
+## How it runs
+
+A scheduled Claude task runs every night and follows [NIGHTLY.md](NIGHTLY.md). It searches the news, writes a proposal, and `scripts/add.mjs` checks it before anything reaches `site/data`. Then it updates the live page and commits the data here.
+
+The site is plain HTML, CSS and JavaScript with no build step. Any static host works: serve the `site` folder.
+
+```bash
+python3 -m http.server --directory site
+```
+
+```bash
+npm test
+```
+
+## Protection against prompt injection
+
+The nightly model reads untrusted pages, so its output is not trusted either.
+
+- Links only to outlets in `scripts/sources.json`. Official advice only from official sites.
+- Texts with links, phone numbers, e-mail addresses, code, wallets or hidden characters are rejected.
+- It can add and correct entries through the script, but not delete them. At most 15 new ones per night.
+- The alert level is computed by code. Helplines and first aid steps are fixed in `site/text.js`.
+- The page shows data as plain text only.
+
+What this does not stop: a false story published by a listed outlet, or a model that ignores NIGHTLY.md and skips the script. Every change is a commit, so it can be reverted.
