@@ -9,7 +9,7 @@ A free morning report on major hacks: banks, governments and companies that hold
 
 ## How it runs
 
-A scheduled Claude task runs every night and follows [NIGHTLY.md](NIGHTLY.md). It searches the news, writes a proposal, and `scripts/add.mjs` checks it before anything reaches `site/data`. Then it updates the live page and commits the data here.
+A scheduled Claude task runs every night and follows [NIGHTLY.md](NIGHTLY.md). It searches the news, writes a proposal, and `scripts/add.mjs` checks it before anything reaches `site/data`. Then it updates the live page. The live page is the master copy: each run starts from its data (`scripts/live.mjs`). The copy here is a backup and only follows if the repository is attached to the scheduled task.
 
 The site is plain HTML, CSS and JavaScript with no build step. Any static host works: serve the `site` folder.
 
@@ -31,4 +31,4 @@ The nightly model reads untrusted pages, so its output is not trusted either.
 - The alert level is computed by code. Helplines and first aid steps are fixed in `site/text.js`.
 - The page shows data as plain text only.
 
-What this does not stop: a false story published by a listed outlet, or a model that ignores NIGHTLY.md and skips the script. Every change is a commit, so it can be reverted.
+What this does not stop: a false story published by a listed outlet, or a model that ignores NIGHTLY.md and skips the script. The live page keeps its earlier versions, so a bad night can be undone.

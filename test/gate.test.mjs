@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { load, merge, checkAll } from '../scripts/lib.mjs';
+import { load, merge, combine, checkAll } from '../scripts/lib.mjs';
 
 const data = Object.fromEntries(['incidents', 'reports', 'advice', 'trend'].map(n => [n, load(n)]));
 const now = new Date('2027-02-10T02:00:00Z');
@@ -36,3 +36,7 @@ test('rejects a flood', () => assert.match(errs(night({ new: Array.from({ length
 test('rejects a report for another day', () => assert.match(errs({ report: { ...night().report, date: '2027-03-01' } }), /must be today/));
 test('advice must come from an official site', () => assert.match(errs(night({ advice: [{ id: 'fake', date: '2027-02', country: 'DE', issuer: 'BSI', point: t('Pay in gift cards'), url: 'https://www.heise.de/x' }] })), /official source list/));
 test('trend takes one plausible finished month', () => { const last = data.trend.at(-1); const m = last.month === '2026-11' ? '2026-12' : '2027-01'; assert.equal(errs(night({ trend: { month: m, count: last.count + 100 } })), ''); assert.match(errs(night({ trend: { month: m, count: 999999 } })), /implausible/); });
+
+test('live data joins without losing either side', () => { const live = merge(data, night({ new: [inc()] }), now).data, repo = { ...data, incidents: [...data.incidents, inc({ id: 'only-in-repo', org: 'Other' })] }; const r = combine(repo, live); assert.deepEqual(r.errs, []); assert.equal(r.data.incidents.length, data.incidents.length + 2); assert.equal(r.data.reports[0].date, '2027-02-10'); });
+test('live wins over an older copy in the repository', () => { const id = data.incidents[0].id, live = merge(data, night({ updates: [{ id, count: 5 }] }), now).data; assert.equal(combine(data, live).data.incidents.find(x => x.id === id).count, 5); });
+test('tampered or incomplete live data is refused', () => { assert.ok(combine(data, { ...data, incidents: [inc({ what: t('<b>x</b>') })] }).errs.length); assert.ok(combine(data, { incidents: [] }).errs.length); });

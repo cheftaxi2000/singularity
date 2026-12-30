@@ -153,3 +153,16 @@ export function merge(data, p, now = new Date()) {
   const out = { ...data, incidents: incidents.sort(byDate), reports: [rep, ...data.reports.filter(r => r.date !== today)].sort(byDate), advice: [...advice, ...data.advice].sort(byDate), trend };
   return { errs: checkAll(out), data: out };
 }
+
+/** Join the live page's data with the repository's. Live wins, nothing is lost. Pure: returns {errs, data}. */
+export function combine(repo, live) {
+  const names = ['incidents', 'reports', 'advice', 'trend'];
+  if (!names.every(n => Array.isArray(live?.[n]))) return { errs: ['live data is incomplete'] };
+  const join = (n, key) => [...live[n], ...repo[n].filter(r => !live[n].some(l => l[key] === r[key]))];
+  const down = k => (a, b) => b[k].localeCompare(a[k]);
+  const data = {
+    incidents: join('incidents', 'id').sort(down('date')), reports: join('reports', 'date').sort(down('date')),
+    advice: join('advice', 'id').sort(down('date')), trend: join('trend', 'month').sort((a, b) => a.month.localeCompare(b.month)),
+  };
+  return { errs: checkAll(data), data };
+}
