@@ -38,6 +38,7 @@ for (const [name, change, want] of [
 test('a missed older case goes to the history, not into the news', () => { const r = merge(data, night({ new: [inc({ date: '2027-01-20', severity: 3 })] }), now); assert.deepEqual(r.errs, []); assert.ok(r.data.incidents.some(x => x.id === 'testbank-2027-02')); assert.deepEqual(r.data.reports[0].new, []); assert.equal(r.data.reports[0].level, 'quiet'); });
 test('nothing from before the start is added', () => assert.match(merge(data, { ...night(), report: { ...night().report, date: '2026-12-31' }, new: [inc({ date: '2026-11-28' })] }, new Date('2026-12-31T02:00:00Z')).errs.join(), /from 2026-12-01 on/));
 
+test('more than 100,000 people is always the top size', () => { const a = merge(data, night({ new: [inc({ count: 240000 })] }), now); assert.equal(a.data.incidents.find(x => x.id === 'testbank-2027-02').severity, 3); assert.equal(a.data.reports[0].level, 'serious'); const b = merge(merge(data, night({ new: [inc()] }), now).data, night({ updates: [{ id: 'testbank-2027-02', count: 150000 }] }), now); assert.equal(b.data.incidents.find(x => x.id === 'testbank-2027-02').severity, 3); });
 test('rejects a duplicate', () => assert.match(errs(night({ new: [inc(), inc({ id: 'other-id' })] })), /already listed/));
 test('rejects a flood', () => assert.match(errs(night({ new: Array.from({ length: 16 }, (_, i) => inc({ id: 'bank-' + i, org: 'Bank ' + i })) })), /at most 15/));
 test('rejects a report for another day', () => assert.match(errs({ report: { ...night().report, date: '2027-03-01' } }), /must be today/));

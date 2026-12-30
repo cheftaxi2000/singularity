@@ -122,8 +122,9 @@ export function merge(data, p, now = new Date()) {
   const errs = [], today = p?.report?.date;
   if (!p || typeof p !== 'object') return { errs: ['proposal is not an object'] };
   only(p, ['report', 'new', 'updates', 'advice', 'trend'], 'proposal', errs);
-  const { new: fresh = [], updates = [], advice = [], report = {} } = p;
-  if (![fresh, updates, advice].every(Array.isArray)) return { errs: ['new, updates and advice must be lists'] };
+  const { updates = [], advice = [], report = {} } = p;
+  if (![p.new || [], updates, advice].every(Array.isArray)) return { errs: ['new, updates and advice must be lists'] };
+  const sized = x => x?.count > 1e5 ? { ...x, severity: 3 } : x, fresh = (p.new || []).map(sized); // more than 100,000 people is always the top size
   if (!isDate(today) || Math.abs(daysBetween(today, now.toISOString().slice(0, 10))) > 1) errs.push('report.date: must be today');
   only(report, ['date', 'headline', 'summary', 'action'], 'report', errs);
   if (fresh.length > MAX_NEW) errs.push(`new: at most ${MAX_NEW} per night, keep the most important`);
@@ -140,7 +141,7 @@ export function merge(data, p, now = new Date()) {
     const w = `updates[${i}]`, at = incidents.findIndex(y => y.id === u.id);
     only(u, ['id', 'status', 'severity', 'count', 'title', 'what', 'todo', 'sources', 'place'], w, errs);
     if (at < 0) return void errs.push(`${w}: no incident "${u.id}"`);
-    const next = { ...incidents[at], ...u, sources: [...new Set([...(u.sources || []), ...incidents[at].sources])].slice(0, 4) };
+    const next = sized({ ...incidents[at], ...u, sources: [...new Set([...(u.sources || []), ...incidents[at].sources])].slice(0, 4) });
     checkIncident(next, w, errs); incidents[at] = next;
   });
   advice.forEach((a, i) => {

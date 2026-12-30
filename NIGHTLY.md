@@ -29,7 +29,7 @@ Live page: artifact slug `272e7e76-fe7e-4b4c-a954-30f52685bbda`. Branch: `main`.
 3. Choose. Only **major** cases: many people affected, an important service down, a state body or bank hit, or money stolen. Check every new case with a second search. Two independent reports, or one official statement, or it stays out. When reports disagree, use the organisation's own number and say so. Never guess: unknown count is `null`. If nothing major happened, that is a good result. Say so and leave `new` empty. A major case from the last 45 days that is still missing on the list belongs in `new` too, with its real date. The script files cases older than a week under history and does not call them new, so do not mention them in the headline.
 4. Write the proposal to a temporary file outside the repository and run `node scripts/add.mjs <file>`. Fix and repeat until it prints `OK`. Then `npm test` must pass.
 5. Update the live page: call `list_files` and `get_artifact` for the slug, then `publish_files` with that `slug`, `base_version` = the live version, `shared_live` if `read` is not `owner` (and `artifact_title` if it is `public`), and **only** these four files: `data/incidents.json`, `data/reports.json`, `data/advice.json`, `data/trend.json` (local path: `docs/data/…`). Never send other files, never use `remove` or `mode: replace`.
-6. `git add docs/data && git commit -m "Nightly report <date>"` and push once to `main`. No pull request. This is only a backup. If the push is refused with 403, the repository is not attached to the scheduled task. That is known and harmless: do not retry, do not look for a way around it, do not send a notification about it.
+6. Do not commit and do not push. This run reads the open web, so on purpose it has no write access to the repository. A second task that never reads the web copies the live data to GitHub. If step 5 worked, run `git checkout -- docs/data` to leave the working copy clean.
 7. End with two lines: what was added, and whether step 5 worked. If step 5 failed, say so plainly.
 
 Always finish steps 4 and 5, also on a quiet night. The page warns readers when the report is older than 30 hours.
@@ -61,7 +61,7 @@ Always finish steps 4 and 5, also on a quiet night. The page warns readers when 
 - `report.date` is the date in Central Europe on the morning it is read.
 - `area`: money = finance. state = governments, energy, hospitals, transport. people = companies whose main damage is leaked personal data.
 - `status`: confirmed = the organisation or an authority says so. reported = media or researchers. claimed = nobody official.
-- `severity`: 3 = more than 100,000 people, an essential service down, or millions stolen. 2 = serious. 1 = minor but notable.
+- `severity`: 3 = more than 100,000 people, an essential service down, or millions stolen. 2 = serious. 1 = minor but notable. Above 100,000 people the script sets 3 by itself.
 - `place` puts the pin on the globe: the city where the victim has its head office, in the same country as `country`. Never the attackers' location. Leave `place` out if you are not sure of the city, then the pin sits in the middle of the country.
 - `todo` is `null` when there is nothing useful to do. `updates`, `advice` and `trend` are optional.
 - `trend` only once a month: the FM CyberSecurity count of publicly reported attacks for the finished month.

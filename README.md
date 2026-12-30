@@ -10,9 +10,14 @@ A free morning report on major hacks: banks, governments and companies that hold
 
 ## How it runs
 
-A scheduled Claude task runs every night and follows [NIGHTLY.md](NIGHTLY.md). It searches the news, writes a proposal, and `scripts/add.mjs` checks it before anything reaches `docs/data`. Then it updates the live page. The live page is the master copy: each run starts from its data (`scripts/live.mjs`). The copy here is a backup and only follows if the repository is attached to the scheduled task.
+Two scheduled Claude tasks, kept apart on purpose (times in Zurich):
+
+1. **02:41, the editor.** A cheap model follows [NIGHTLY.md](NIGHTLY.md). It searches the news, writes a proposal, and `scripts/add.mjs` checks it. Then it updates the page on claude.ai, which holds the master copy of the data. It reads the open web, so it has no write access to this repository.
+2. **03:23 and again 06:23, the courier.** Another session, which never reads the web, runs `scripts/sync.mjs`. The script checks the data once more and pushes the four files in `docs/data` to `main`, nothing else. GitHub Pages then serves them at <https://cheftaxi2000.github.io/singularity/>.
 
 The site is plain HTML, CSS and JavaScript with no build step and no library. Any static host works: serve the `docs` folder. For GitHub Pages choose Settings, Pages, Deploy from a branch, `main`, `/docs`.
+
+To take a wrong entry out, delete it here and on the page on claude.ai. Deleted in one place only, it comes back the next night.
 
 ```bash
 python3 -m http.server --directory docs
