@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { load, merge, combine, checkAll } from '../scripts/lib.mjs';
 
 const data = Object.fromEntries(['incidents', 'reports', 'advice', 'trend'].map(n => [n, load(n)]));
@@ -28,6 +29,9 @@ for (const [name, change, want] of [
   ['a javascript link', { sources: ['javascript:alert(1)'] }, /https|trusted/],
   ['an extra field', { html: 'x' }, /unknown field/],
   ['an old story', { date: '2026-11-01' }, /last 14 days/],
+  ['a pin outside the country', { place: { city: 'Lima', lat: -12, lon: -77 } }, /not in DE/],
+  ['a pin with markup', { place: { city: '<b>Bonn</b>', lat: 50.7, lon: 7.1 } }, /plain characters/],
+  ['a pin without numbers', { place: { city: 'Bonn', lat: '50', lon: 7.1 } }, /degrees/],
   ['a future date', { date: '2027-02-12' }, /last 14 days/],
 ]) test('rejects ' + name, () => assert.match(errs(night({ new: [inc(change)] })), want));
 
@@ -40,3 +44,10 @@ test('trend takes one plausible finished month', () => { const last = data.trend
 test('live data joins without losing either side', () => { const live = merge(data, night({ new: [inc()] }), now).data, repo = { ...data, incidents: [...data.incidents, inc({ id: 'only-in-repo', org: 'Other' })] }; const r = combine(repo, live); assert.deepEqual(r.errs, []); assert.equal(r.data.incidents.length, data.incidents.length + 2); assert.equal(r.data.reports[0].date, '2027-02-10'); });
 test('live wins over an older copy in the repository', () => { const id = data.incidents[0].id, live = merge(data, night({ updates: [{ id, count: 5 }] }), now).data; assert.equal(combine(data, live).data.incidents.find(x => x.id === id).count, 5); });
 test('tampered or incomplete live data is refused', () => { assert.ok(combine(data, { ...data, incidents: [inc({ what: t('<b>x</b>') })] }).errs.length); assert.ok(combine(data, { incidents: [] }).errs.length); });
+test('a pin inside the country is accepted', () => assert.equal(errs(night({ new: [inc({ place: { city: 'Bonn', lat: 50.73, lon: 7.1 } })] })), ''));
+
+test('every close-up picture of the globe exists', () => {
+  const at = n => new URL(`../docs/earth/${n}`, import.meta.url), list = JSON.parse(readFileSync(at('detail.json'), 'utf8'));
+  for (const dir of ['d', 'n']) assert.deepEqual(list[dir].map(x => x + '.jpg').sort(), readdirSync(at(dir)).sort());
+  for (const n of ['day', 'aux', 'sky']) for (const s of ['', '-s']) assert.ok(existsSync(at(`${n}${s}.jpg`)));
+});

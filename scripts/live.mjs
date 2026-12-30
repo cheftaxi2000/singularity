@@ -1,4 +1,4 @@
-// node scripts/live.mjs <folder>   bring site/data up to date with the four data files saved from the live page
+// node scripts/live.mjs <folder>   bring docs/data up to date with the four data files saved from the live page
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { load, save, combine } from './lib.mjs';

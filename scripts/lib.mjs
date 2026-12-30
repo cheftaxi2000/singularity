@@ -5,7 +5,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-export const file = n => `${root}site/data/${n}.json`;
+export const file = n => `${root}docs/data/${n}.json`;
 export const load = n => JSON.parse(readFileSync(file(n), 'utf8'));
 // one record per line keeps nightly diffs readable
 export const save = (n, rows) => writeFileSync(file(n), '[\n' + rows.map(r => JSON.stringify(r)).join(',\n') + '\n]\n');
@@ -13,6 +13,7 @@ const lists = JSON.parse(readFileSync(`${root}scripts/sources.json`, 'utf8'));
 
 export const AREAS = ['money', 'state', 'people'];
 export const STATUS = ['confirmed', 'reported', 'claimed'];
+const lands = JSON.parse(readFileSync(`${root}docs/earth/countries.json`, 'utf8')); // country: [lat, lon, radius in km]
 const DAY = 864e5;
 export const isDate = s => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(Date.parse(s)) && new Date(s).toISOString().slice(0, 10) === s;
 export const daysBetween = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / DAY);
@@ -50,8 +51,21 @@ export function checkUrl(u, where, errs, officialOnly) {
 
 const only = (o, keys, where, errs) => { for (const k of Object.keys(o)) if (!keys.includes(k)) errs.push(`${where}: unknown field "${k}"`); };
 
+// A pin on the globe must lie in the country the incident names.
+const km = (a, b, c, d) => { const r = Math.PI / 180; return 12742 * Math.asin(Math.sqrt(Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2)); };
+function checkPlace(x, where, errs) {
+  const p = x.place;
+  if (typeof p !== 'object' || Array.isArray(p)) return void errs.push(`${where}: must be {"city":"…","lat":0,"lon":0}`);
+  only(p, ['city', 'lat', 'lon'], where, errs);
+  if (typeof p.city !== 'string' || p.city.length < 2 || p.city.length > 40 || BAD_TEXT.some(([r]) => r.test(p.city))) errs.push(`${where}.city: 2-40 plain characters`);
+  if (![p.lat, p.lon].every(Number.isFinite) || Math.abs(p.lat) > 90 || Math.abs(p.lon) > 180) return void errs.push(`${where}: lat and lon must be degrees`);
+  const c = lands[x.country];
+  if (c && km(c[0], c[1], p.lat, p.lon) > c[2]) errs.push(`${where}: ${p.city} is not in ${x.country}, check lat and lon or leave place out`);
+}
+
 export function checkIncident(x, where, errs) {
-  only(x, ['id', 'date', 'org', 'country', 'area', 'status', 'severity', 'count', 'title', 'what', 'todo', 'sources'], where, errs);
+  only(x, ['id', 'date', 'org', 'country', 'area', 'status', 'severity', 'count', 'title', 'what', 'todo', 'sources', 'place'], where, errs);
+  if (x.place != null) checkPlace(x, `${where}.place`, errs);
   if (!/^[a-z0-9-]{3,60}$/.test(x.id || '')) errs.push(`${where}.id: lowercase letters, digits and hyphens only`);
   if (!isDate(x.date)) errs.push(`${where}.date: must be YYYY-MM-DD`);
   if (typeof x.org !== 'string' || x.org.length < 2 || x.org.length > 70 || BAD_TEXT.some(([r], i) => i !== 1 && r.test(x.org))) errs.push(`${where}.org: 2-70 plain characters`);
@@ -82,7 +96,7 @@ export function checkAdvice(a, where, errs) {
   if (!/^[a-z0-9-]{3,60}$/.test(a.id || '')) errs.push(`${where}.id`);
   if (!/^\d{4}(-\d{2}(-\d{2})?)?$/.test(a.date || '')) errs.push(`${where}.date: YYYY, YYYY-MM or YYYY-MM-DD`);
   if (!/^[A-Z]{2}$/.test(a.country || '')) errs.push(`${where}.country: two-letter code`);
-  if (typeof a.issuer !== 'string' || a.issuer.length < 2 || a.issuer.length > 70 || BAD_TEXT.some(([r]) => r.test(a.issuer))) errs.push(`${where}.issuer`);
+  checkText(typeof a.issuer === 'string' ? { en: a.issuer, de: a.issuer } : a.issuer, `${where}.issuer`, 70, errs);
   checkText(a.point, `${where}.point`, 220, errs);
   checkUrl(a.url, `${where}.url`, errs, true);
 }
@@ -123,7 +137,7 @@ export function merge(data, p, now = new Date()) {
   });
   updates.forEach((u, i) => {
     const w = `updates[${i}]`, at = incidents.findIndex(y => y.id === u.id);
-    only(u, ['id', 'status', 'severity', 'count', 'title', 'what', 'todo', 'sources'], w, errs);
+    only(u, ['id', 'status', 'severity', 'count', 'title', 'what', 'todo', 'sources', 'place'], w, errs);
     if (at < 0) return void errs.push(`${w}: no incident "${u.id}"`);
     const next = { ...incidents[at], ...u, sources: [...new Set([...(u.sources || []), ...incidents[at].sources])].slice(0, 4) };
     checkIncident(next, w, errs); incidents[at] = next;

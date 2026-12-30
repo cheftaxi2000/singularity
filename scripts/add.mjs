@@ -1,4 +1,4 @@
-// node scripts/add.mjs <proposal.json>   check one night's proposal and write it to site/data
+// node scripts/add.mjs <proposal.json>   check one night's proposal and write it to docs/data
 import { readFileSync } from 'node:fs';
 import { load, save, merge } from './lib.mjs';
 let p; try { p = JSON.parse(readFileSync(process.argv[2], 'utf8')); } catch (e) { console.error('Cannot read proposal: ' + e.message); process.exit(1); }
