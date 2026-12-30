@@ -1,1 +1,1 @@
-{ "name": "nightwatch", "private": true, "type": "module", "scripts": { "check": "node scripts/check.mjs", "test": "node --test" } }
+{ "name": "nightwatch", "private": true, "type": "module", "scripts": { "check": "node scripts/check.mjs", "stamp": "node scripts/stamp.mjs", "test": "node --test" } }

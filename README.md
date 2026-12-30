@@ -23,6 +23,12 @@ To take a wrong entry out, delete it here and on the page on claude.ai. Deleted 
 python3 -m http.server --directory docs
 ```
 
+After a change to a script or the styles in `docs`, stamp them, so that browsers never mix old and new files:
+
+```bash
+npm run stamp
+```
+
 ```bash
 npm test
 ```
@@ -41,6 +47,8 @@ The nightly model reads untrusted pages, so its output is not trusted either.
 What this does not stop: a false story published by a listed outlet, or a model that ignores NIGHTLY.md and skips the script. The live page keeps its earlier versions, so a bad night can be undone.
 
 ## The globe
+
+Two fingers on a touchpad turn the globe, spreading them zooms in on the place under the pointer. A mouse wheel zooms, dragging turns, and plus, minus and the arrow keys work too.
 
 `docs/globe.js` draws the Earth with one WebGL2 shader. Day and night follow the real position of the sun. Clouds and snow are typical pictures, not today's weather. A dot marks the head office of the victim, never the attacker.
 

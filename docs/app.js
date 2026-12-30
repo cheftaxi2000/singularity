@@ -148,7 +148,8 @@ const views = {
         h('ul', { class: 'list' }, T.helps.map(([t, steps], i) => h('li', {}, h('details', { name: 'help' }, h('summary', { id: 'h-' + i }, h('span', { class: 't' }, t)), h('div', { class: 'more' }, h('ol', { class: 'steps' }, steps.map(x => h('li', {}, x))))))))),
       sec(T.who, h('p', { style: 'margin-bottom:16px' }, T.whoText), h('div', { class: 'pairs' }, HELPLINES.map(([c, xs]) => h('div', {}, h('div', {}, land(c)), h('div', {}, helpers(xs)))))),
       sec(T.quiz, h('p', {}, T.quizText), box),
-      sec(T.words, h('dl', { class: 'pairs' }, T.wordItems.map(([t, d]) => h('div', {}, h('dt', {}, t), h('dd', {}, d)))))];
+      sec(T.words, h('dl', { class: 'pairs' }, T.wordItems.map(([t, d]) => h('div', {}, h('dt', {}, t), h('dd', {}, d))))),
+      sec(T.how, T.howItems.map(x => h('p', {}, x)))];
   },
 };
 const helpers = xs => xs.map(([n, tel, url]) => { const name = Array.isArray(n) ? n[+(lang === 'de')] : n; return h('p', { style: 'margin:0' }, url ? link(url, name) : name, ' ', /^[\d+ -]+$/.test(tel) ? h('a', { href: 'tel:' + tel.replace(/[ -]/g, '') }, tel) : tel); });
@@ -190,16 +191,17 @@ function globeView() {
       world.timer = setInterval(() => { if (!slide.isConnected) return halt(); world.to = Math.min(days.length - 1, world.to + 1); if (world.to === days.length - 1) halt(); feed(); }, Math.max(110, Math.min(600, 20000 / days.length))); }
     feed(); } });
   const picks = Object.fromEntries(['all', ...AREAS].map(k => [k, choice('g-' + k, k === 'all' ? T.all : T.area[k], world.area === k, () => { world.area = k; feed(); if (world.open) close(); })]));
-  const toggle = (k, t) => { const b = h('input', { type: 'checkbox', id: 'v-' + k, onchange: e => { world.view[k] = e.target.checked; world.api?.options(world.view); } }); b.checked = world.view[k]; return h('label', {}, b, t); };
+  const toggle = (k, t) => { const b = choice('v-' + k, t, world.view[k], () => { world.view[k] = !world.view[k]; b.setAttribute('aria-pressed', world.view[k]); world.api.options(world.view); }); return b; };
   if (world.api === undefined) world.api = makeGlobe({ onPick: xs => world.pick(xs), onError: () => { const m = $('.wait'); if (m) m.textContent = T.globeNo; } });
   world.pick = xs => { halt(); feed(); show({ ids: xs.map(x => x.id) }); };
   const stage = world.api ? world.api.el : h('div', { class: 'stage' }); stage.querySelector('.wait')?.remove(); stage.append(h('p', { class: 'wait' }, world.api ? T.globeLoad : T.globeNo)); stage.querySelector('#globe')?.setAttribute('aria-label', T.globeLabel);
   root.append(stage, h('div', { class: 'over' }, lead, h('div', { class: 'row' }, Object.values(picks))),
     h('div', { class: 'under' }, h('div', { class: 'row' }, night.length ? h('button', { id: 'g-tour', onclick: () => { halt(); world.to = days.length - 1; world.area = 'all'; feed(); visit(0); } }, T.tour(night.length)) : '', h('button', { id: 'g-lands', onclick: () => { world.api?.choose(null); show({ lands: true }); } }, T.countries),
-      world.api && h('div', { class: 'zoom' }, h('button', { id: 'g-out', 'aria-label': T.wider, onclick: () => world.api.zoom(1.7) }, '−'), h('button', { id: 'g-in', 'aria-label': T.closer, onclick: () => world.api.zoom(.6) }, '+'))), h('div', { class: 'time' }, go, slide, stamp)), side);
+      world.api && h('div', { class: 'row sky' }, toggle('now', T.sunNow), toggle('clouds', T.clouds)), world.api && h('div', { class: 'zoom' }, h('button', { id: 'g-out', 'aria-label': T.wider, onclick: () => world.api.zoom(1.7) }, '−'), h('button', { id: 'g-in', 'aria-label': T.closer, onclick: () => world.api.zoom(.6) }, '+'))), h('div', { class: 'time' }, go, slide, stamp)), side);
   root.addEventListener('keydown', e => { if (e.key === 'Escape' && world.open) close(); });
+  root.addEventListener('wheel', e => { if (world.api && !side.contains(e.target)) world.api.roll(e); }, { passive: false });
   feed(); panel(); if (world.api) setTimeout(world.api.layout);
-  return [root, sec(T.globeHow, T.globeNote.map(x => h('p', {}, x)), h('div', { class: 'opts', style: 'margin-top:12px' }, toggle('now', T.sunNow), toggle('clouds', T.clouds)))];
+  return [root];
 }
 
 const view = () => { const v = location.hash.slice(1); return Object.hasOwn(views, v) ? v : 'today'; };
@@ -208,7 +210,6 @@ function draw() {
   $('#nav').replaceChildren(...Object.entries(T.nav).map(([k, t]) => h('a', { href: '#' + k, 'aria-current': k === v ? 'page' : null }, t)));
   for (const b of document.querySelectorAll('[data-lang]')) b.setAttribute('aria-pressed', b.dataset.lang === lang);
   $('#app').replaceChildren(...views[v]());
-  $('#foot').replaceChildren(h('h2', {}, T.footT), h('div', {}, T.foot.map(x => h('p', {}, x))));
   if (focus) document.getElementById(focus)?.focus({ preventScroll: true });
 }
 for (const b of document.querySelectorAll('[data-lang]')) b.addEventListener('click', () => { lang = b.dataset.lang; keep.set('lang', lang); if (D) draw(); });

@@ -151,6 +151,12 @@ function makeGlobe({ onPick, onError }) {
     const a = (x - mid[0]) * unit, b = (mid[1] - y) * unit, l = Math.hypot(1, a, b), d = basis.f.map((f, i) => (f + a * basis.r[i] + b * basis.u[i]) / l), e = basis.p.map(v => v * cam.d), k = dot(e, d), q = k * k - cam.d * cam.d + 1;
     if (q < 0) return null; const p = e.map((v, i) => v + d[i] * (-k - Math.sqrt(q))); return [Math.asin(cap(p[1], -1, 1)) / RAD, Math.atan2(-p[2], p[0]) / RAD];
   };
+  // turn the camera so that place p lies under the screen point at
+  const pin = ({ p, at }) => {
+    orient(); const q = below(...at); if (!q) return;
+    const v = vec(...q), x = dot(v, basis.r), y = dot(v, basis.u), z = dot(v, basis.p), s = Math.sin(p[0] * RAD) / Math.hypot(y, z); if (Math.abs(s) > 1) return;
+    const lat = cap(Math.asin(s) - Math.atan2(y, z), -84 * RAD, 84 * RAD); cam.lat = lat / RAD; cam.lon = wrap(p[1] - Math.atan2(x, z * Math.cos(lat) - y * Math.sin(lat)) / RAD);
+  };
   const sunNow = () => {
     if (!opts.now) return vec(cam.lat * .5 + 18, cam.lon - 32);
     const n = Date.now() / 864e5 - 10957.5, gm = (357.528 + .9856003 * n) * RAD, l = (280.46 + .9856474 * n + 1.915 * Math.sin(gm) + .02 * Math.sin(2 * gm)) * RAD, ob = 23.439 * RAD;
@@ -218,9 +224,14 @@ function makeGlobe({ onPick, onError }) {
       const k = Math.min(1, (now - flight.t) / flight.ms), e = k < .5 ? 4 * k ** 3 : 1 - (2 - 2 * k) ** 3 / 2;
       cam.lat = flight.a.lat + (flight.b.lat - flight.a.lat) * e; cam.lon = wrap(flight.a.lon + flight.turn * e); cam.d = flight.a.d + (flight.b.d - flight.a.d) * e + Math.sin(Math.PI * e) * flight.lift;
       moving = true; if (k === 1) flight = null;
-    } else if (drag.size) moving = true;
+    } else if (drag.size || now - rolled < 120) moving = true;
     else if (Math.abs(vel.lat) + Math.abs(vel.lon) > .002) { cam.lat = cap(cam.lat + vel.lat * dt, -84, 84); cam.lon = wrap(cam.lon + vel.lon * dt); const f = .996 ** dt; vel.lat *= f; vel.lon *= f; moving = true; }
     else if (spin > 0 && ready) { cam.lon = wrap(cam.lon + dt * .0022 * cap(spin / 4000, 0, 1)); spin -= dt; moving = true; }
+    if (aim) {
+      cam.d += (aim - cam.d) * (calm.matches ? 1 : 1 - Math.exp(-dt / 70)); if (Math.abs(aim - cam.d) < .001) { cam.d = aim; aim = 0; }
+      if (grip) pin(grip);
+      moving = true;
+    }
     if (Math.hypot(goal[0] - mid[0], goal[1] - mid[1]) > .4) { const k = 1 - Math.exp(-dt / 110); mid = mid.map((x, i) => x + (goal[i] - x) * k); moving = true; }
     if (ready && fade < 1) { fade = calm.matches ? 1 : Math.min(1, fade + dt / 700); dirty = true; }
     for (const { slots } of sheets) for (const s of slots || []) if (s.i >= 0 && s.a < 1) { s.a = calm.matches ? 1 : Math.min(1, s.a + dt / 350); dirty = true; }
@@ -235,16 +246,17 @@ function makeGlobe({ onPick, onError }) {
   const wake = () => { dirty = true; if (!going) { going = true; last = performance.now(); requestAnimationFrame(frame); } };
 
   // --- hands
-  const drag = new Map(); let from = null, pinch = 0, moved = 0;
-  const hold = () => { spin = 0; flight = null; vel.lat = vel.lon = 0; };
+  const drag = new Map(); let from = null, pinch = 0, moved = 0, rolled = -1e4, aim = 0, grip = null;
+  const hold = () => { spin = aim = 0; flight = null; vel.lat = vel.lon = 0; };
+  // turn by so many pixels: the ground follows the hand
+  const turn = (x, y) => { const k = (cam.d - 1) * unit / RAD, lat = y * k, lon = x * k / Math.max(.35, Math.cos(cam.lat * RAD)); cam.lat = cap(cam.lat + lat, -84, 84); cam.lon = wrap(cam.lon + lon); dirty = true; return [lat, lon]; };
   const zoom = f => { cam.d = cap(1 + (cam.d - 1) * f, NEAR, FAR); dirty = true; };
   const spot = e => { const r = top.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
   top.addEventListener('pointerdown', e => { top.setPointerCapture(e.pointerId); hold(); drag.set(e.pointerId, spot(e)); from = drag.size === 1 ? { at: spot(e), t: e.timeStamp } : null; pinch = 0; wake(); });
   top.addEventListener('pointermove', e => {
     const p = spot(e), old = drag.get(e.pointerId);
     if (!old) { const u = under(...p, 8); if (u !== hot) { hot = u; top.style.cursor = u ? 'pointer' : ''; dirty = true; } return; }
-    const k = (cam.d - 1) * unit / RAD / drag.size, ms = Math.max(8, e.timeStamp - moved), lon = (old[0] - p[0]) * k / Math.max(.35, Math.cos(cam.lat * RAD)), lat = (p[1] - old[1]) * k; moved = e.timeStamp;
-    cam.lon = wrap(cam.lon + lon); cam.lat = cap(cam.lat + lat, -84, 84); drag.set(e.pointerId, p);
+    const ms = Math.max(8, e.timeStamp - moved), [lat, lon] = turn((old[0] - p[0]) / drag.size, (p[1] - old[1]) / drag.size); moved = e.timeStamp; drag.set(e.pointerId, p);
     if (!calm.matches && drag.size === 1) { vel.lon = vel.lon * .6 + lon / ms * .4; vel.lat = vel.lat * .6 + lat / ms * .4; }
     if (drag.size === 2) { const [a, b] = [...drag.values()], s = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) zoom(pinch / s); pinch = s; }
   });
@@ -255,8 +267,21 @@ function makeGlobe({ onPick, onError }) {
   };
   top.addEventListener('pointerup', up); top.addEventListener('pointercancel', up);
   top.addEventListener('pointerleave', () => { if (hot) { hot = null; dirty = true; } });
-  // at the widest view the wheel scrolls the page as usual, so nobody gets stuck
-  top.addEventListener('wheel', e => { if (e.deltaY > 0 && cam.d >= FAR - .001) return; e.preventDefault(); spin = 0; flight = null; zoom(Math.exp(cap(e.deltaY, -120, 120) * .0016)); }, { passive: false });
+  // Two fingers on a touchpad turn the globe, spreading them zooms in on the place under the pointer (browsers report that as wheel with ctrl).
+  // A mouse wheel zooms. It moves in whole notches of 120, a touchpad starts with small steps.
+  const glide = (f, at) => { orient(); const p = f < 1 && below(...at); grip = p && Math.abs(p[0]) < 80 ? { p, at } : null; aim = cap(1 + ((aim || cam.d) - 1) * f, NEAR, FAR); };
+  const roll = e => {
+    const notch = !e.ctrlKey && !e.deltaX && e.timeStamp - rolled > 400 && (e.deltaMode === 1 || (e.wheelDeltaY && e.wheelDeltaY % 120 === 0)), px = e.deltaMode ? 33 : 1;
+    e.preventDefault(); spin = 0; flight = null; vel.lat = vel.lon = 0; hot = null;
+    if (notch) glide(Math.exp(Math.sign(e.deltaY) * cap(Math.abs(e.deltaMode ? e.deltaY / 3 : e.wheelDeltaY / 120), .5, 4) * .28), spot(e)); // Firefox counts lines, three per notch
+    else if (e.ctrlKey) glide(Math.exp(cap(e.deltaY * px, -30, 30) * .016), spot(e));
+    else { rolled = e.timeStamp; grip = null; turn(e.deltaX * px, -e.deltaY * px); }
+    wake();
+  };
+  // Safari on a Mac has its own events for spreading two fingers
+  let grown = 1;
+  top.addEventListener('gesturestart', e => { e.preventDefault(); grown = 1; });
+  top.addEventListener('gesturechange', e => { e.preventDefault(); if (drag.size) return; spin = 0; flight = null; glide((grown / e.scale) ** 1.6, spot(e)); grown = e.scale; wake(); });
   top.addEventListener('keydown', e => { const s = (cam.d - 1) * 5, m = { ArrowLeft: [0, -s], ArrowRight: [0, s], ArrowUp: [s, 0], ArrowDown: [-s, 0] }[e.key]; if (m) { hold(); cam.lat = cap(cam.lat + m[0], -84, 84); cam.lon = wrap(cam.lon + m[1]); } else if (e.key === '+' || e.key === '=') api.zoom(.7); else if (e.key === '-') api.zoom(1.4); else return; e.preventDefault(); dirty = true; });
   const pick = p => {
     const wide = Math.max(...p.all.map(a => Math.acos(cap(dot(a, p.c), -1, 1)))), d = p.n > 1 && wide > .004 ? cap(1 + wide / 26 / unit, NEAR, cam.d) : Math.min(cam.d, 1.8);
@@ -264,7 +289,7 @@ function makeGlobe({ onPick, onError }) {
   };
 
   const api = {
-    el, wake,
+    el, wake, roll,
     where: x => x.place ? [x.place.lat, x.place.lon] : land[x.country] || null,
     set(list) { raw = list; pts = list.map(x => { const w = api.where(x.item); return w && { ...x, v: vec(w[0], w[1]) }; }).filter(Boolean); hot = null; if (W) group(); wake(); },
     options(o) { Object.assign(opts, o); wake(); },
