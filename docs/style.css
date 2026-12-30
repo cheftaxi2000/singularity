@@ -1,6 +1,7 @@
 /* One typeface, black on white, hairlines. Red is kept for one meaning: a very large hack. */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#111);--ink:light-dark(#111,#f1f1f1);--soft:light-dark(#6b6b6b,#a0a0a0);--line:light-dark(#dedede,#303030);--red:light-dark(#d4210f,#ff5140)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:#fff;--ink:#111;--soft:#6b6b6b;--line:#dedede;--tint:#f0f0f0;--red:#d4210f}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#111;--ink:#f1f1f1;--soft:#a0a0a0;--line:#303030;--tint:#262626;--red:#ff5140}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#111;--ink:#f1f1f1;--soft:#a0a0a0;--line:#303030;--tint:#262626;--red:#ff5140}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Helvetica Neue",Helvetica,Arial,sans-serif;overflow-x:clip}
@@ -51,7 +52,7 @@ footer{color:var(--soft);font-size:14.5px}footer h2{font-size:14.5px;color:var(-
 .days{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);height:150px;border-bottom:1px solid var(--ink)}
 .days button{display:flex;flex-direction:column-reverse;align-items:center;gap:3px;padding:0 0 7px;height:100%}
 .days i{width:min(64%,10px);aspect-ratio:1;border-radius:50%;background:var(--ink)}.days i.huge{background:var(--red)}
-.days button:hover:not(:disabled),.days button[aria-pressed=true]{background:light-dark(#f0f0f0,#262626)}
+.days button:hover:not(:disabled),.days button[aria-pressed=true]{background:var(--tint)}
 .nums{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);font-size:13px;color:var(--soft);text-align:center;margin:5px 0 14px}
 
 .find{display:block;width:100%;max-width:30em;font-size:20px;padding:8px 0;border:0;border-bottom:1px solid var(--ink);border-radius:0;background:none;margin-block:14px;-webkit-appearance:none;appearance:none}.find::placeholder{color:var(--soft);opacity:1}
@@ -63,7 +64,8 @@ footer{color:var(--soft);font-size:14.5px}footer h2{font-size:14.5px;color:var(-
 .xs{display:flex;gap:clamp(4px,1.4vw,14px);max-width:640px;font-size:13px;color:var(--soft);margin:6px 0 14px}.xs span{flex:1;text-align:center;line-height:1.25}
 .kinds li{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 2em;gap:16px;align-items:center;padding-block:7px;max-width:640px}.kinds i{display:block;height:12px;background:var(--ink)}.kinds b{font-weight:400;text-align:end}
 details.table{margin-top:10px}.table summary{cursor:pointer;color:var(--soft);font-size:14.5px;padding-block:8px}.scroll{overflow-x:auto}
-table{border-collapse:collapse;font-size:14.5px}td,th{padding:4px 22px 4px 0;text-align:start;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;font-weight:400}th{color:var(--soft)}
+table{border-collapse:collapse;font-size:14.5px}td,th{padding:4px clamp(8px,2.2vw,22px) 4px 0;text-align:start;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;font-weight:400}td:first-child{white-space:nowrap}th{color:var(--soft)}
+@media(max-width:400px){table{font-size:13px}td,th{padding-right:7px}}
 #tip{position:fixed;z-index:9;pointer-events:none;background:#111;color:#fff;font-size:14px;line-height:1.4;padding:6px 10px;max-width:260px;white-space:pre-line;outline:1px solid #444}
 
 .count{display:flex;flex-wrap:wrap;gap:4px 40px;margin-bottom:10px}.count div{display:flex;align-items:center;gap:6px}.count button{width:36px;text-align:center;font-size:20px;text-decoration:none}.count output{min-width:1.4em;text-align:center}
@@ -74,7 +76,7 @@ table{border-collapse:collapse;font-size:14.5px}td,th{padding:4px 22px 4px 0;tex
 .msg{font-size:20px;line-height:1.45;margin-block:14px 6px;max-width:28em}
 
 /* Globus */
-body[data-view=globe]{color-scheme:dark;--bg:#000;--ink:#fff;--soft:#a8a8a8;--line:#2e2e2e}
+body[data-view=globe]{color-scheme:dark;--bg:#000;--ink:#fff;--soft:#a8a8a8;--line:#2e2e2e;--red:#ff3b2a}
 main>.globe:first-child{display:block;position:relative;max-width:none;padding:0;height:calc(100svh - 64px);min-height:540px;overflow:hidden}
 .stage{position:absolute;inset:0;--head:14;--foot:84;--dx:0;--sheet:0}.open .stage{--dx:-200}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}#globe{touch-action:none;cursor:grab;outline-offset:-3px}#globe:active{cursor:grabbing}

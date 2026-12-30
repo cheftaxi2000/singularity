@@ -210,7 +210,7 @@ function makeGlobe({ onPick, onError }) {
   const under = (x, y, slack) => { let best = null, d = slack; for (const p of groups) { if (!p.on) continue; const k = Math.hypot(p.x - x, p.y - y) - radius(p); if (k < d) { d = k; best = p; } } return best; };
 
   // --- loop, runs only while the globe is on screen
-  let going = false, seen = true, last = 0, slow = 16, sunAt = 0, lookAt = 0, was = false;
+  let going = false, beat = false, seen = true, last = 0, slow = 16, sunAt = 0, lookAt = 0, was = false;
   const frame = now => {
     if (!el.isConnected || !seen || document.hidden || !W) { going = false; return; }
     const dt = Math.min(60, now - last); last = now; let moving = false;
@@ -229,7 +229,7 @@ function makeGlobe({ onPick, onError }) {
       if (moving && was) { slow = slow * .9 + dt * .1; if (slow > 26 && scale > .45) { scale *= .9; slow = 18; } else if (slow < 14 && scale < 1) scale = Math.min(1, scale * 1.02); }
       orient(); if (ready) paint(moving); dirty = false; marks(now);
       if (now - lookAt > 180 || !moving) { lookAt = now; lookClose(); }
-    } else if (!calm.matches && pts.some(p => p.fresh)) marks(now);
+    } else if (!calm.matches && (beat = !beat) && pts.some(p => p.fresh)) marks(now); // every second frame is enough for the rings
     was = moving; requestAnimationFrame(frame);
   };
   const wake = () => { dirty = true; if (!going) { going = true; last = performance.now(); requestAnimationFrame(frame); } };

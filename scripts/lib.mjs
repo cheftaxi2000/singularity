@@ -114,7 +114,8 @@ export function checkAll({ incidents, reports, advice, trend }) {
   return errs;
 }
 
-const MAX_NEW = 15, MAX_AGE = 14;
+// A case that became public more than FRESH days ago is no longer news. It still belongs in the history, up to LATE days back.
+const MAX_NEW = 15, FRESH = 7, LATE = 45, START = '2026-12-01';
 
 /** Merge one night's proposal into the data. Pure: returns {errs, data}. Nothing can be deleted. */
 export function merge(data, p, now = new Date()) {
@@ -131,7 +132,7 @@ export function merge(data, p, now = new Date()) {
   fresh.forEach((x, i) => {
     const w = `new[${i}]`;
     checkIncident(x, w, errs);
-    if (isDate(x.date) && isDate(today) && (daysBetween(x.date, today) > MAX_AGE || daysBetween(x.date, today) < 0)) errs.push(`${w}.date: must be within the last ${MAX_AGE} days`);
+    if (isDate(x.date) && isDate(today) && (daysBetween(x.date, today) > LATE || x.date < START || daysBetween(x.date, today) < 0)) errs.push(`${w}.date: must be within the last ${LATE} days, from ${START} on`);
     const twin = incidents.find(y => y.id === x.id || (norm(y.org) === norm(String(x.org)) && Math.abs(daysBetween(y.date, x.date)) < 45));
     if (twin) errs.push(`${w}: already listed as "${twin.id}", use updates instead`); else incidents.push(x);
   });
@@ -154,10 +155,11 @@ export function merge(data, p, now = new Date()) {
     else if (!Number.isInteger(count) || count < last.count / 3 || count > last.count * 3) errs.push(`trend.count: implausible next to ${last.count}`);
     else trend = [...trend, { month, count }];
   }
-  const touched = [...fresh, ...updates.map(u => incidents.find(y => y.id === u.id)).filter(Boolean)];
+  const hot = fresh.filter(x => daysBetween(x.date, today) <= FRESH);
+  const touched = [...hot, ...updates.map(u => incidents.find(y => y.id === u.id)).filter(Boolean)];
   // The level is computed here, so no web page can talk the agent into a false all-clear or a false alarm.
-  const level = !touched.length ? 'quiet' : fresh.some(x => x.severity === 3) ? 'serious' : 'active';
-  const rep = { ...report, level, new: fresh.map(x => x.id), updated: updates.map(u => u.id), checkedAt: now.toISOString() };
+  const level = !touched.length ? 'quiet' : hot.some(x => x.severity === 3) ? 'serious' : 'active';
+  const rep = { ...report, level, new: hot.map(x => x.id), updated: updates.map(u => u.id), checkedAt: now.toISOString() };
   checkReport(rep, 'report', errs);
   if (errs.length) return { errs };
   const old = data.reports.find(r => r.date === today);

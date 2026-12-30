@@ -28,12 +28,15 @@ for (const [name, change, want] of [
   ['a look-alike domain', { sources: ['https://heise.de.evil.ru/a'] }, /trusted source list/],
   ['a javascript link', { sources: ['javascript:alert(1)'] }, /https|trusted/],
   ['an extra field', { html: 'x' }, /unknown field/],
-  ['an old story', { date: '2026-11-01' }, /last 14 days/],
+  ['an old story', { date: '2026-11-01' }, /last 45 days/],
   ['a pin outside the country', { place: { city: 'Lima', lat: -12, lon: -77 } }, /not in DE/],
   ['a pin with markup', { place: { city: '<b>Bonn</b>', lat: 50.7, lon: 7.1 } }, /plain characters/],
   ['a pin without numbers', { place: { city: 'Bonn', lat: '50', lon: 7.1 } }, /degrees/],
-  ['a future date', { date: '2027-02-12' }, /last 14 days/],
+  ['a future date', { date: '2027-02-12' }, /last 45 days/],
 ]) test('rejects ' + name, () => assert.match(errs(night({ new: [inc(change)] })), want));
+
+test('a missed older case goes to the history, not into the news', () => { const r = merge(data, night({ new: [inc({ date: '2027-01-20', severity: 3 })] }), now); assert.deepEqual(r.errs, []); assert.ok(r.data.incidents.some(x => x.id === 'testbank-2027-02')); assert.deepEqual(r.data.reports[0].new, []); assert.equal(r.data.reports[0].level, 'quiet'); });
+test('nothing from before the start is added', () => assert.match(merge(data, { ...night(), report: { ...night().report, date: '2026-12-31' }, new: [inc({ date: '2026-11-28' })] }, new Date('2026-12-31T02:00:00Z')).errs.join(), /from 2026-12-01 on/));
 
 test('rejects a duplicate', () => assert.match(errs(night({ new: [inc(), inc({ id: 'other-id' })] })), /already listed/));
 test('rejects a flood', () => assert.match(errs(night({ new: Array.from({ length: 16 }, (_, i) => inc({ id: 'bank-' + i, org: 'Bank ' + i })) })), /at most 15/));

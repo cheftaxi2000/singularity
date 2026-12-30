@@ -1,4 +1,43 @@
 {
-  "official": ["gov","gov.uk","police.uk","gc.ca","canada.ca","gov.au","govt.nz","gouv.fr","admin.ch","public.lu","gouvernement.lu","bund.de","gv.at","europa.eu","gov.pl","gov.cz","gov.sk","gov.gr","gov.sg","go.kr","gov.tw","go.jp","gov.ie","belgium.be","fgov.be","rijksoverheid.nl","ncsc.nl","denkvooruit.nl","dnb.nl","riksbank.se","mcf.se","msb.se","bundesbank.de","snb.ch","ecb.europa.eu","enisa.europa.eu","bee-secure.lu","nato.int","un.org","oecd.org","redcross.org","ico.org.uk"],
-  "media": ["reuters.com","apnews.com","bbc.com","bbc.co.uk","theguardian.com","bloomberg.com","ft.com","wsj.com","nytimes.com","washingtonpost.com","cnbc.com","cnn.com","nbcnews.com","cbsnews.com","abcnews.com","abcnews.go.com","abc.net.au","aljazeera.com","pbs.org","npr.org","politico.com","politico.eu","foxnews.com","yahoo.com","cbc.ca","radio-canada.ca","euronews.com","dw.com","france24.com","securitymagazine.com","techcrunch.com","arstechnica.com","wired.com","theregister.com","therecord.media","bleepingcomputer.com","securityweek.com","darkreading.com","cyberscoop.com","krebsonsecurity.com","thehackernews.com","helpnetsecurity.com","infosecurity-magazine.com","haveibeenpwned.com","malwarebytes.com","healthcareitnews.com","healthcarefinancenews.com","beckershospitalreview.com","thenextweb.com","techradar.com","engadget.com","heise.de","golem.de","spiegel.de","tagesschau.de","zeit.de","faz.net","sueddeutsche.de","handelsblatt.com","srf.ch","rts.ch","nzz.ch","tagesanzeiger.ch","20min.ch","watson.ch","blick.ch","bluewin.ch","inside-it.ch","netzwoche.ch","cash.ch","nau.ch","fuw.ch","swisscybersecurity.net","orf.at","derstandard.at","lemonde.fr","franceinfo.fr","lefigaro.fr","lesechos.fr","ouest-france.fr","cnews.fr","incyber.org","lemondeinformatique.fr","linfo.re","rtbf.be","bx1.be","lesoir.be","vrt.be","brusselstimes.com","nltimes.nl","nos.nl","rd.nl","iamexpat.nl","paperjam.lu","delano.lu","lessentiel.lu","rtl.lu","wort.lu","elpais.com","elespanol.com","eldiario.es","elmundo.es","ansa.it","repubblica.it","notesfrompoland.com","bankier.pl","money.pl","euronext.com","koreaherald.com","koreatimes.co.kr","focustaiwan.tw","storm.mg","taipeitimes.com","straitstimes.com","channelnewsasia.com","scmp.com","thestandard.com.hk","japantimes.co.jp","malaymail.com","cyprus-mail.com","politis.com.cy","greekreporter.com","tovima.com","ekathimerini.com","iefimerida.gr","kyivindependent.com","coindesk.com","cointelegraph.com","pymnts.com","investing.com","svha.org.au","observador.pt","eco.sapo.pt","jornaldenegocios.pt","thedailystar.net","prothomalo.com","cybernews.com","moneyweek.com","moneysavingexpert.com","itv.com","sbs.com.au"]
+  "official": [
+    "gov", "gov.uk", "police.uk", "gc.ca", "canada.ca", "gov.au", "govt.nz", "gouv.fr", "admin.ch", "public.lu", "gouvernement.lu", "bund.de",
+    "gv.at", "europa.eu", "gov.pl", "gov.cz", "gov.sk", "gov.gr", "gov.sg", "go.kr", "gov.tw", "go.jp", "gov.ie", "belgium.be", "fgov.be",
+    "rijksoverheid.nl", "ncsc.nl", "denkvooruit.nl", "dnb.nl", "riksbank.se", "mcf.se", "msb.se", "bundesbank.de", "snb.ch", "ecb.europa.eu",
+    "enisa.europa.eu", "bee-secure.lu", "nato.int", "un.org", "oecd.org", "redcross.org", "ico.org.uk", "gov.it", "gob.es", "incibe.es", "gov.pt",
+    "gov.in", "gov.br"
+  ],
+  "media": [
+    "reuters.com", "apnews.com", "bbc.com", "bbc.co.uk", "theguardian.com", "bloomberg.com", "ft.com", "wsj.com", "nytimes.com",
+    "washingtonpost.com", "cnbc.com", "cnn.com", "nbcnews.com", "cbsnews.com", "abcnews.com", "abcnews.go.com", "abc.net.au", "aljazeera.com",
+    "pbs.org", "npr.org", "politico.com", "politico.eu", "foxnews.com", "yahoo.com", "cbc.ca", "radio-canada.ca", "euronews.com", "dw.com",
+    "france24.com", "securitymagazine.com", "techcrunch.com", "arstechnica.com", "wired.com", "theregister.com", "therecord.media",
+    "bleepingcomputer.com", "securityweek.com", "darkreading.com", "cyberscoop.com", "krebsonsecurity.com", "thehackernews.com",
+    "helpnetsecurity.com", "infosecurity-magazine.com", "haveibeenpwned.com", "malwarebytes.com", "healthcareitnews.com",
+    "healthcarefinancenews.com", "beckershospitalreview.com", "thenextweb.com", "techradar.com", "engadget.com", "heise.de", "golem.de",
+    "spiegel.de", "tagesschau.de", "zeit.de", "faz.net", "sueddeutsche.de", "handelsblatt.com", "srf.ch", "rts.ch", "nzz.ch", "tagesanzeiger.ch",
+    "20min.ch", "watson.ch", "blick.ch", "bluewin.ch", "inside-it.ch", "netzwoche.ch", "cash.ch", "nau.ch", "fuw.ch", "swisscybersecurity.net",
+    "orf.at", "derstandard.at", "lemonde.fr", "franceinfo.fr", "lefigaro.fr", "lesechos.fr", "ouest-france.fr", "cnews.fr", "incyber.org",
+    "lemondeinformatique.fr", "linfo.re", "rtbf.be", "bx1.be", "lesoir.be", "vrt.be", "brusselstimes.com", "nltimes.nl", "nos.nl", "rd.nl",
+    "iamexpat.nl", "paperjam.lu", "delano.lu", "lessentiel.lu", "rtl.lu", "wort.lu", "elpais.com", "elespanol.com", "eldiario.es", "elmundo.es",
+    "ansa.it", "repubblica.it", "notesfrompoland.com", "bankier.pl", "money.pl", "euronext.com", "koreaherald.com", "koreatimes.co.kr",
+    "focustaiwan.tw", "storm.mg", "taipeitimes.com", "straitstimes.com", "channelnewsasia.com", "scmp.com", "thestandard.com.hk",
+    "japantimes.co.jp", "malaymail.com", "cyprus-mail.com", "politis.com.cy", "greekreporter.com", "tovima.com", "ekathimerini.com",
+    "iefimerida.gr", "kyivindependent.com", "coindesk.com", "cointelegraph.com", "pymnts.com", "investing.com", "svha.org.au", "observador.pt",
+    "eco.sapo.pt", "jornaldenegocios.pt", "thedailystar.net", "prothomalo.com", "cybernews.com", "moneyweek.com", "moneysavingexpert.com",
+    "itv.com", "sbs.com.au", "itreseller.ch", "itmagazine.ch", "tdg.ch", "letemps.ch", "24heures.ch", "swissinfo.ch", "bernerzeitung.ch",
+    "derbund.ch", "aargauerzeitung.ch", "luzernerzeitung.ch", "n-tv.de", "welt.de", "br.de", "ndr.de", "wdr.de", "mdr.de", "swr.de",
+    "csoonline.com", "kurier.at", "diepresse.com", "futurezone.at", "bfmtv.com", "liberation.fr", "leparisien.fr", "20minutes.fr",
+    "usine-digitale.fr", "ilsole24ore.com", "corriere.it", "axios.com", "forbes.com", "fortune.com", "usatoday.com", "latimes.com",
+    "independent.co.uk", "telegraph.co.uk", "sky.com", "computerweekly.com", "irishtimes.com", "rte.ie", "thehindu.com", "indianexpress.com",
+    "nikkei.com", "asahi.com", "nhk.or.jp", "yna.co.kr", "smh.com.au", "afr.com", "itnews.com.au", "nzherald.co.nz", "rnz.co.nz",
+    "theglobeandmail.com", "thestar.com", "theblock.co", "decrypt.co", "svt.se", "dn.se", "yle.fi", "dr.dk", "nrk.no", "dhnet.be", "lalibre.be",
+    "rfi.fr", "tf1info.fr", "francebleu.fr", "francetvinfo.fr", "moneyvox.fr", "connexionfrance.com", "lequotidiendumedecin.fr", "sudradio.fr",
+    "clubic.com", "next.ink", "tagesspiegel.de", "zdfheute.de", "t-online.de", "stuttgarter-zeitung.de", "schwaebische.de", "aerzteblatt.de",
+    "zm-online.de", "verbraucherzentrale.de", "boersen-zeitung.de", "manager-magazin.de", "rbb24.de", "vol.at", "thelocal.ch", "thelocal.de",
+    "thelocal.fr", "thelocal.es", "thelocal.it", "thelocal.at", "ctvnews.ca", "business-standard.com", "businesstoday.in", "deccanherald.com",
+    "hindustantimes.com", "livemint.com", "ndtv.com", "koreajoongangdaily.com", "thestar.com.my", "nationthailand.com", "asianews.network",
+    "publico.es", "lavanguardia.com", "ara.cat", "20minutos.es", "rtve.es", "xataka.com", "quotidiano.net", "cybersecurity360.it", "rainews.it",
+    "ilpost.it", "tweakers.net", "nu.nl", "dutchnews.nl", "scworld.com", "esecurityplanet.com", "bankinfosecurity.com", "cybersecuritydive.com",
+    "insurancejournal.com", "computing.co.uk", "theage.com.au", "9news.com.au", "gulfnews.com", "skift.com", "newsweek.com"
+  ]
 }
